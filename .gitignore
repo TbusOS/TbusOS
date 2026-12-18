@@ -55,3 +55,17 @@ build/
 dl/
 TbusOS/
 toolchains/
+
+# Private boards and generated artifacts
+boards/local/*
+!boards/local/README.md
+work/
+out/
+.tbusos-board
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.coverage

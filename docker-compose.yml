@@ -1,0 +1,17 @@
+services:
+  tbusos:
+    build: .
+    image: tbusos:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      TBUSOS_BOARD: ${TBUSOS_BOARD:-demo-armv7}
+      PYTHONPATH: /workspace
+    ports:
+      - "2345:2345"
+      - "2323:2323"
+      - "2222:2222"
+      - "5900:5900"
+      - "1234:1234"
+    security_opt: ["systempaths=unconfined"]

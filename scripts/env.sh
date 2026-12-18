@@ -1,63 +1,65 @@
 #!/bin/bash
 
-# SetUp TbusOS env.
+# Set up the TbusOS environment.
 #
 # Copyright (C) 2022.07.31 by liaowenxiong <571550728@qq.com>
 #
 # SPDX-License-Identifier: GPL-2.0
 
-set_TbusOS_env()
-{
-	export TbusOS=$PWD
+_tbusos_setup_env() {
+    local root board=
+
+    while (( $# )); do
+        case "$1" in
+            --board=*)
+                board=${1#*=}
+                if [[ -z $board ]]; then
+                    printf '%s\n' 'env.sh: --board requires a name' >&2
+                    return 2
+                fi
+                shift
+                ;;
+            --board|-b)
+                if [[ -z ${2-} || $2 == -* ]]; then
+                    printf '%s\n' 'env.sh: --board requires a name' >&2
+                    return 2
+                fi
+                board=$2
+                shift 2
+                ;;
+            -h|--help)
+                printf '%s\n' 'Usage: source scripts/env.sh [--board=<name> | --board <name> | -b <name>]'
+                return 0
+                ;;
+            *)
+                printf 'env.sh: unknown option %s\n' "$1" >&2
+                return 2
+                ;;
+        esac
+    done
+
+    root=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P) || return 2
+    board=${board:-${TBUSOS_BOARD-}}
+    if [[ -z $board && -f $root/.tbusos-board ]]; then
+        read -r board < "$root/.tbusos-board" || :
+    fi
+
+    export TBUSOS_ROOT="$root"
+    export TBUSOS_BOARD="${board:-demo-armv7}"
+    case ":${PYTHONPATH-}:" in
+        *":$TBUSOS_ROOT:"*) ;;
+        *) export PYTHONPATH="$TBUSOS_ROOT${PYTHONPATH:+:$PYTHONPATH}" ;;
+    esac
+    export PYTHONPATH
+
+    tbusos() {
+        python3 -m tbusos "$@"
+    }
 }
 
-set_qemu_env()
-{
-	export PATH=${TbusOS}/build/qemu-${QEMU_VERSION}/qemu_build:$PATH
-}
-
-set_toolchain_env()
-{
-	export PATH=${TbusOS}/toolchains/gcc-linaro-${TOOLCHAIN_VERSION}-x86_64_arm-linux-gnueabi/bin:$PATH
-}
-
-set_package_version()
-{
-	source ${TbusOS}/scripts/other/version.sh $@
-}
-
-if [ "$OLD_PATH" = "" ]
-then
-	export OLD_PATH=$PATH
+if _tbusos_setup_env "$@"; then
+    unset -f _tbusos_setup_env
+else
+    unset -f _tbusos_setup_env
+    return 2 2>/dev/null || exit 2
 fi
-
-
-case $1 in
-	--toolchain)
-		set_toolchain_env
-		;;
-	--qemu)
-		set_qemu_env
-		;;
-	--TbusOS)
-		set_TbusOS_env
-		;;
-	--package_version)
-		set_package_version ${@: 2}
-		;;
-    --all | -A)
-        set_TbusOS_env
-		set_package_version --qemu=7.0.0 --kernel=5.15.53 --busybox=1.35.0 --toolchain=7.5.0
-		set_qemu_env
-		set_toolchain_env
-		;;
-    --help | -h | *)
-        echo "[Usage] ./env.sh"
-        echo "--toolchain	set toolchain PATH"
-		echo "--qemu		set qemu PATH"
-		echo "--TbusOS		set TbusOS dir"
-		echo "--package_version [arg]	input "--package_version -h" to see more arg"
-		echo "--all, -A		set toolchain, qemu, TbusOS enviroment variables"
-        ;;
-esac
-

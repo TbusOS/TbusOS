@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tbusos"
+version = "2.0.0"
+requires-python = ">=3.8"
+dependencies = ["PyYAML>=5.4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+tbusos = "tbusos.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tbusos*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

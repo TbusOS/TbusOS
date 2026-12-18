@@ -1,0 +1,31 @@
+endpoints:
+  - name: binary-echo
+    transport: unix
+    path: binary-echo.sock
+    rules:
+      - match_hex: "0201"
+        reply_lrc_hex: "0601"
+  - name: text-echo
+    transport: tcp
+    host: 127.0.0.1
+    port: 9000
+    rules:
+      - match_text: "PING"
+        reply_text: "PONG"
+        delay_ms: 100
+      - match_text: "DROP"
+        disconnect: true
+  - name: framed-rpc
+    transport: unix
+    path: framed-rpc.sock
+    framing:
+      mode: length_prefix
+      header_bytes: 2
+      endian: big
+      includes_header: false
+      max_frame_bytes: 4096
+    rules:
+      - match_prefix_hex: "a5"
+        match_bytes:
+          - {offset: 2, hex: "01"}
+        reply_template_hex: "06 {req[1]} {req[2:3]} {lrc}"

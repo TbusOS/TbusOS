@@ -1,0 +1,30 @@
+name: demo-armv7
+description: ARMv7 QEMU virt demonstration board with a BusyBox root filesystem
+arch: arm
+cross_compile: arm-linux-gnueabi-
+kernel:
+  version: "5.15.148"
+  defconfig: multi_v7_defconfig
+  fragments:
+    - kconfig/arm-virt-base.fragment
+    - kconfig/debug-perf.fragment
+    - kconfig/gui-input.fragment
+  build_perf: true
+rootfs:
+  mode: busybox
+  data_ext4_mb: 32
+  data_skeleton_dirs: [tmp, log, app]
+qemu:
+  binary: qemu-system-arm
+  machine: "virt,highmem=off"
+  cpu: cortex-a15
+  memory_mb: 256
+  smp: 2
+  console: ttyAMA0
+  cmdline: "console=ttyAMA0,115200 earlycon rdinit=/init loglevel=7"
+  ports: {gdb: 2345, telnet: 2323, ssh: 2222}
+  enable_9p: true
+  enable_virtio_serial: true
+  enable_gui: false
+  vnc_display: ":0"
+mocks: mocks.yaml

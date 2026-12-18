@@ -1,0 +1,25 @@
+name: vexpress-a9
+description: Classic TbusOS QEMU Versatile Express Cortex-A9 board
+arch: arm
+cross_compile: arm-linux-gnueabi-
+kernel:
+  version: "5.15.53"
+  defconfig: vexpress_defconfig
+  dtb: vexpress-v2p-ca9.dtb
+  fragments:
+    - kconfig/debug-perf.fragment
+  build_perf: false
+rootfs:
+  mode: busybox
+  data_ext4_mb: 32
+qemu:
+  binary: qemu-system-arm
+  machine: vexpress-a9
+  memory_mb: 128
+  smp: 4
+  console: ttyAMA0
+  cmdline: "earlycon root=/dev/ram rdinit=/sbin/init console=ttyAMA0"
+  ports: {gdb: 2345, telnet: 2323, ssh: 2222}
+  enable_9p: false
+  enable_virtio_serial: false
+  enable_gui: false

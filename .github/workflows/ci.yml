@@ -1,0 +1,31 @@
+name: CI
+
+'on':
+  push:
+    branches: [develop, main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependencies
+        run: |
+          python3 -m pip install PyYAML pytest 'setuptools>=64' wheel
+          python3 -m pip install --no-build-isolation --no-deps -e .
+      - name: Check open-source hygiene
+        run: python3 scripts/check_oss_hygiene.py --strict
+      - name: Run tests
+        run: pytest -v
+      - name: Validate public boards
+        run: |
+          python3 -m tbusos config list --json
+          python3 -m tbusos config validate -b demo-armv7 --json
+          python3 -m tbusos config validate -b vexpress-a9 --json
