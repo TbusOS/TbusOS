@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-`develop_v2` 已落地 TbusOS v2 核心架构，覆盖 ARM Linux 镜像构建、QEMU 启动和调试。仓库保存引擎源码和通用配置，`work/<board>/` 存放下载、解包和编译中间文件，`out/<board>/` 存放启动镜像、调试符号和运行时文件。本地板卡配置和输入集中在 `boards/local/`，由 Git 忽略。引擎支持 Python 3.8+，Python 运行时仅使用标准库与 PyYAML。
+`develop` 已合入 TbusOS v2 核心架构（`v2.0.0`），覆盖 ARM Linux 镜像构建、QEMU 启动和调试。仓库保存引擎源码和通用配置，`work/<board>/` 存放下载、解包和编译中间文件，`out/<board>/` 存放启动镜像、调试符号和运行时文件。本地板卡配置和输入集中在 `boards/local/`，由 Git 忽略。引擎支持 Python 3.8+，Python 运行时仅使用标准库与 PyYAML。
 
 ## 已实现模块
 
@@ -88,4 +88,4 @@ python3 scripts/verify_public_board.py --board vexpress-a9 --timeout 3600 --json
 
 1. ~~对 `demo-armv7` 和 `vexpress-a9` 分别完成端到端实编验证，记录从内核与 rootfs 构建、镜像校验到 QEMU 启动、来宾 Shell 和调试接口可用的结果。~~（2026-12-18 已完成）
 2. ~~扩展外设 Stub 的协议规则，评估长度前缀分帧和二进制帧应答模板，覆盖拆包、粘包以及延迟、断连后的行为。~~（2026-12-17 已完成）
-3. 完成 `develop_v2` 的合并评审与发布收尾，复核公开板卡验证结果、CI 和开源卫生门禁，再整理发布说明。
+3. ~~完成 `develop_v2` 的合并评审与发布收尾，复核公开板卡验证结果、CI 和开源卫生门禁，再整理发布说明。~~（2026-12-18 已完成，已清理临时分支并 squash 合入 `develop`，发布 `v2.0.0`）
